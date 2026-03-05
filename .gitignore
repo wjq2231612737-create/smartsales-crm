@@ -1,0 +1,18 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+
+# Local environment files and credentials
+.env*
+!.env.example
+
+# Local tooling
+.vercel/
+.turbo/
+.DS_Store
+*.pem
