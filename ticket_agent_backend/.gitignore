@@ -1,0 +1,9 @@
+.venv
+__pycache__
+.pytest_cache
+*.pyc
+.env
+*.log
+.idea
+local_ticket_agent.db
+local_ticket_agent.db-journal

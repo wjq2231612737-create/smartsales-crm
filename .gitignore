@@ -1,0 +1,15 @@
+enterprise_rag_qa_system/
+
+**/.env
+**/.idea/
+**/__pycache__/
+**/.pytest_cache/
+**/*.pyc
+**/*.log
+
+**/.venv/
+**/node_modules/
+**/dist/
+
+ticket_agent_backend/local_ticket_agent.db
+ticket_agent_backend/local_ticket_agent.db-journal
