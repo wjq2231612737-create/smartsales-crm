@@ -1,5 +1,6 @@
 export type ErrorCode =
   | 'UNAUTHENTICATED'
+  | 'ACCOUNT_DISABLED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
   | 'CONFLICT'
@@ -22,10 +23,13 @@ export class AppError extends Error {
 
 export const errors = {
   unauthenticated: () => new AppError('UNAUTHENTICATED', '请先登录', 401),
+  accountDisabled: () => new AppError('ACCOUNT_DISABLED', '账户已停用，请联系管理员', 403),
   forbidden: () => new AppError('FORBIDDEN', '没有操作权限', 403),
   notFound: (message = '资源不存在或无权访问') => new AppError('NOT_FOUND', message, 404),
-  conflict: (message: string, fields?: Record<string, string>) => new AppError('CONFLICT', message, 409, fields),
-  rateLimited: (message = '请求过于频繁，请稍后重试') => new AppError('RATE_LIMITED', message, 429),
-  aiUnavailable: (message = 'AI 服务暂时不可用，请稍后重试') => new AppError('AI_UNAVAILABLE', message, 503),
+  conflict: (message: string, fields?: Record<string, string>) =>
+    new AppError('CONFLICT', message, 409, fields),
+  rateLimited: (message = '请求过于频繁，请稍后重试') =>
+    new AppError('RATE_LIMITED', message, 429),
+  aiUnavailable: (message = 'AI 服务暂时不可用，请稍后重试') =>
+    new AppError('AI_UNAVAILABLE', message, 503),
 }
-
