@@ -1,7 +1,9 @@
 import type { LucideIcon } from 'lucide-react'
 import { Activity, BriefcaseBusiness, ContactRound, LayoutDashboard, ListTodo, Settings, Users } from 'lucide-react'
 
-export type AppRole = 'admin' | 'manager' | 'sales'
+import type { AppRole } from '@/types/domain'
+
+export type { AppRole } from '@/types/domain'
 
 export type NavigationItem = {
   label: string
@@ -23,4 +25,3 @@ export const navigationItems: NavigationItem[] = [
 export function visibleNavigation(role: AppRole) {
   return navigationItems.filter((item) => !item.roles || item.roles.includes(role))
 }
-
