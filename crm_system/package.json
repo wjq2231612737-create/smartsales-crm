@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
-    "supabase:start": "supabase start",
+    "supabase:start": "supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,mailpit",
+    "supabase:start:full": "supabase start",
     "supabase:reset": "supabase db reset"
   },
   "engines": {
@@ -59,6 +60,7 @@
     "eslint-config-next": "^16.2.10",
     "jsdom": "^29.1.1",
     "prettier": "^3.9.5",
+    "supabase": "^2.109.1",
     "tailwindcss": "^4.3.2",
     "typescript": "^5.9.3",
     "vitest": "^4.1.10"

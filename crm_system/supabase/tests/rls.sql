@@ -1,0 +1,81 @@
+begin;
+
+create extension if not exists pgtap with schema extensions;
+select plan(8);
+
+set local role authenticated;
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-000000000003","role":"authenticated"}',
+  true
+);
+
+select is(
+  (select count(*)::integer from public.customers),
+  15,
+  'sales can read only owned customers'
+);
+
+select is_empty(
+  $$ select id from public.customers where owner_id = '00000000-0000-4000-8000-000000000002'::uuid $$,
+  'sales cannot enumerate another owner customers'
+);
+
+select throws_ok(
+  $$
+    insert into public.customers (
+      organization_id, owner_id, name, created_by
+    ) values (
+      '22222222-2222-4222-8222-222222222222'::uuid,
+      '00000000-0000-4000-8000-000000000003'::uuid,
+      '越权客户',
+      '00000000-0000-4000-8000-000000000003'::uuid
+    )
+  $$,
+  '42501',
+  null,
+  'sales cannot insert into another organization'
+);
+
+select is_empty(
+  $$ select id from public.activity_logs $$,
+  'sales cannot read the audit log table'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-000000000002","role":"authenticated"}',
+  true
+);
+
+select is(
+  (select count(*)::integer from public.customers),
+  30,
+  'manager can read all organization customers'
+);
+
+select is_empty(
+  $$ select id from public.customers where organization_id = '22222222-2222-4222-8222-222222222222'::uuid $$,
+  'manager cannot read another organization customers'
+);
+
+select set_config(
+  'request.jwt.claims',
+  '{"sub":"00000000-0000-4000-8000-000000000001","role":"authenticated"}',
+  true
+);
+
+select ok(
+  (select count(*) > 0 from public.activity_logs),
+  'admin can read organization audit logs'
+);
+
+select is(
+  (select count(*)::integer from public.profiles where organization_id = '11111111-1111-4111-8111-111111111111'::uuid),
+  3,
+  'admin can read organization team profiles'
+);
+
+select * from finish();
+rollback;
+
