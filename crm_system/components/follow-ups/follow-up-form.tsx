@@ -18,9 +18,27 @@ function localDateTime(value?: string | null) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }
 
-export function FollowUpForm({ customerId, followUp }: { customerId: string; followUp?: FollowUp }) {
+export type FollowUpDraft = {
+  content: string
+  result?: string | null
+  nextAction?: string | null
+}
+
+export function FollowUpForm({
+  customerId,
+  followUp,
+  prefill,
+  openInitially = false,
+  triggerLabel,
+}: {
+  customerId: string
+  followUp?: FollowUp
+  prefill?: FollowUpDraft
+  openInitially?: boolean
+  triggerLabel?: string
+}) {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(openInitially)
   const [pending, setPending] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [fields, setFields] = useState<Record<string, string>>({})
@@ -53,15 +71,15 @@ export function FollowUpForm({ customerId, followUp }: { customerId: string; fol
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild><Button size={followUp ? 'sm' : 'default'} variant={followUp ? 'ghost' : 'default'}>{followUp ? <Pencil className="size-4" /> : <Plus className="size-4" />}{followUp ? '编辑' : '记录跟进'}</Button></DialogTrigger>
+      <DialogTrigger asChild><Button size={followUp ? 'sm' : 'default'} variant={followUp ? 'ghost' : 'default'}>{followUp ? <Pencil className="size-4" /> : <Plus className="size-4" />}{triggerLabel ?? (followUp ? '编辑' : '记录跟进')}</Button></DialogTrigger>
       <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogTitle>{followUp ? '编辑跟进记录' : '记录客户跟进'}</DialogTitle><DialogDescription>记录沟通过程和下一步计划，形成可追溯的销售时间线。</DialogDescription>
         <form onSubmit={submit} className="mt-5 space-y-4">
           {message ? <Alert className="border-red-200 bg-red-50 text-red-800">{message}</Alert> : null}
           <div className="grid gap-4 sm:grid-cols-2"><FollowField label="跟进方式" error={fields.follow_up_type}><select id="follow-follow_up_type" name="follow_up_type" defaultValue={followUp?.followUpType ?? 'phone'} className={controlClass}><option value="phone">电话</option><option value="email">邮件</option><option value="meeting">会议</option><option value="wechat">微信</option><option value="other">其他</option></select></FollowField><FollowField label="跟进时间" error={fields.occurred_at}><Input id="follow-occurred_at" name="occurred_at" type="datetime-local" defaultValue={localDateTime(followUp?.occurredAt)} required /></FollowField></div>
-          <FollowArea label="跟进内容" name="content" defaultValue={followUp?.content} error={fields.content} required />
-          <FollowArea label="跟进结果" name="result" defaultValue={followUp?.result} error={fields.result} />
-          <FollowArea label="下一步计划" name="next_action" defaultValue={followUp?.nextAction} error={fields.next_action} />
+          <FollowArea label="跟进内容" name="content" defaultValue={followUp?.content ?? prefill?.content} error={fields.content} required />
+          <FollowArea label="跟进结果" name="result" defaultValue={followUp?.result ?? prefill?.result} error={fields.result} />
+          <FollowArea label="下一步计划" name="next_action" defaultValue={followUp?.nextAction ?? prefill?.nextAction} error={fields.next_action} />
           <FollowField label="下次跟进时间" error={fields.next_follow_up_at}><Input id="follow-next_follow_up_at" name="next_follow_up_at" type="datetime-local" defaultValue={followUp?.nextFollowUpAt ? localDateTime(followUp.nextFollowUpAt) : ''} /></FollowField>
           <label className="flex items-center gap-3 rounded-xl bg-blue-50 p-3 text-sm font-medium text-blue-800"><input type="checkbox" name="sync_customer_next_follow_up" defaultChecked className="size-4 rounded border-blue-300" />同步到客户的下次跟进时间</label>
           <div className="flex justify-end gap-3 border-t border-slate-100 pt-4"><DialogClose asChild><Button type="button" variant="outline">取消</Button></DialogClose><Button type="submit" disabled={pending}>{pending ? '正在保存…' : '保存跟进'}</Button></div>

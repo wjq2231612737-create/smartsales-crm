@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
-import { Bot, BriefcaseBusiness, CalendarClock, ListTodo, Mail, MapPin, Phone, UserRound } from 'lucide-react'
+import { BriefcaseBusiness, CalendarClock, ListTodo, Mail, MapPin, Phone, UserRound } from 'lucide-react'
 
+import { CustomerAssistant } from '@/components/ai/customer-assistant'
 import { CustomerHeader } from '@/components/customers/customer-header'
 import { CustomerTabs, type CustomerTab } from '@/components/customers/customer-tabs'
 import { ContactList } from '@/components/contacts/contact-list'
@@ -8,6 +9,7 @@ import { FollowUpTimeline } from '@/components/follow-ups/follow-up-timeline'
 import { Alert } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
+import { isAiConfigured } from '@/lib/ai/client'
 import { requireSession } from '@/lib/auth/session'
 import { AppError } from '@/lib/errors/app-error'
 import { getCustomer } from '@/services/customers/customer-service'
@@ -43,7 +45,7 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
       {activeTab === 'follow-ups' && !sectionError ? <FollowUpTimeline customerId={customer.id} followUps={followUps} currentUserId={context.userId} role={context.role} /> : null}
       {activeTab === 'opportunities' ? <EmptyState icon={BriefcaseBusiness} title="暂无销售商机" description="为客户创建商机后，可在此追踪阶段、金额和成交概率。" /> : null}
       {activeTab === 'tasks' ? <EmptyState icon={ListTodo} title="暂无关联任务" description="客户相关的待办与协作任务会集中显示在这里。" /> : null}
-      {activeTab === 'ai' ? <EmptyState icon={Bot} title="AI 销售助手" description="AI 将基于授权范围内的客户资料生成跟进建议和销售摘要。" /> : null}
+      {activeTab === 'ai' ? <CustomerAssistant customerId={customer.id} enabled={isAiConfigured()} /> : null}
     </div>
   )
 }
