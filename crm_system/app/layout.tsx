@@ -2,6 +2,8 @@ import type { Metadata } from 'next'
 
 import { Toaster } from 'sonner'
 
+import { HydrationMarker } from '@/components/system/hydration-marker'
+
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -16,10 +18,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="zh-CN">
       <body>
+        <HydrationMarker />
         {children}
         <Toaster richColors position="top-right" />
       </body>
     </html>
   )
 }
-
