@@ -12,9 +12,9 @@ import type { Customer } from '@/types/domain'
 import { CustomerCard } from './customer-card'
 import { customerLevelLabels, customerLevelStyles, customerStatusLabels, customerStatusStyles } from './customer-labels'
 
-export function CustomerList({ customers }: { customers: Customer[] }) {
+export function CustomerList({ customers, filtered = false }: { customers: Customer[]; filtered?: boolean }) {
   if (customers.length === 0) {
-    return <EmptyState icon={ContactRound} title="暂无客户" description="新建第一位客户，开始记录联系人、跟进和销售机会。" action={<Button asChild><Link href="/customers/new"><Plus className="size-4" />新建客户</Link></Button>} />
+    return <EmptyState icon={ContactRound} title={filtered ? '没有符合条件的客户' : '暂无客户'} description={filtered ? '调整关键词或筛选条件，查看其他客户记录。' : '新建第一位客户，开始记录联系人、跟进和销售机会。'} action={<Button asChild><Link href={filtered ? '/customers' : '/customers/new'}>{filtered ? null : <Plus className="size-4" />}{filtered ? '清除筛选' : '新建客户'}</Link></Button>} />
   }
 
   return (

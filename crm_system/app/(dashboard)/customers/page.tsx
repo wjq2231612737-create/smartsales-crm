@@ -33,7 +33,7 @@ export default async function CustomersPage({ searchParams }: { searchParams: Pr
         <Button asChild><Link href="/customers/new"><Plus className="size-4" />新建客户</Link></Button>
       </div>
       <CustomerFilters query={query} />
-      <CustomerList customers={result.items} />
+      <CustomerList customers={result.items} filtered={Boolean(query.q || query.status || query.level || query.source || query.owner_id)} />
       <CustomerPagination query={query} total={result.meta.total} />
     </div>
   )
