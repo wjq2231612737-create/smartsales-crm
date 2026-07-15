@@ -1,13 +1,18 @@
 import { notFound } from 'next/navigation'
-import { Bot, BriefcaseBusiness, CalendarClock, ContactRound, ListTodo, Mail, MapPin, MessageSquareText, Phone, UserRound } from 'lucide-react'
+import { Bot, BriefcaseBusiness, CalendarClock, ListTodo, Mail, MapPin, Phone, UserRound } from 'lucide-react'
 
 import { CustomerHeader } from '@/components/customers/customer-header'
 import { CustomerTabs, type CustomerTab } from '@/components/customers/customer-tabs'
+import { ContactList } from '@/components/contacts/contact-list'
+import { FollowUpTimeline } from '@/components/follow-ups/follow-up-timeline'
+import { Alert } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
 import { requireSession } from '@/lib/auth/session'
 import { AppError } from '@/lib/errors/app-error'
 import { getCustomer } from '@/services/customers/customer-service'
+import { listContacts } from '@/services/customers/contact-service'
+import { listFollowUps } from '@/services/customers/follow-up-service'
 
 const validTabs: CustomerTab[] = ['overview', 'contacts', 'follow-ups', 'opportunities', 'tasks', 'ai']
 
@@ -18,14 +23,24 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
   try { customer = await getCustomer(context, id) } catch (error) { if (error instanceof AppError && error.code === 'NOT_FOUND') notFound(); throw error }
   const requestedTab = (await searchParams).tab as CustomerTab | undefined
   const activeTab = requestedTab && validTabs.includes(requestedTab) ? requestedTab : 'overview'
+  let contacts: Awaited<ReturnType<typeof listContacts>> = []
+  let followUps: Awaited<ReturnType<typeof listFollowUps>> = []
+  let sectionError: string | null = null
+  try {
+    if (activeTab === 'contacts') contacts = await listContacts(context, customer.id)
+    if (activeTab === 'follow-ups') followUps = await listFollowUps(context, customer.id)
+  } catch {
+    sectionError = '该分区暂时加载失败，请稍后刷新重试。'
+  }
 
   return (
     <div className="space-y-6">
       <CustomerHeader customer={customer} />
       <CustomerTabs customerId={customer.id} active={activeTab} />
+      {sectionError ? <Alert className="border-red-200 bg-red-50 text-red-800">{sectionError}</Alert> : null}
       {activeTab === 'overview' ? <Overview customer={customer} /> : null}
-      {activeTab === 'contacts' ? <EmptyState icon={ContactRound} title="暂无联系人" description="联系人模块将在此展示客户的主要决策人和其他联系人。" /> : null}
-      {activeTab === 'follow-ups' ? <EmptyState icon={MessageSquareText} title="暂无跟进记录" description="后续跟进会按时间倒序形成完整销售时间线。" /> : null}
+      {activeTab === 'contacts' && !sectionError ? <ContactList customerId={customer.id} contacts={contacts} /> : null}
+      {activeTab === 'follow-ups' && !sectionError ? <FollowUpTimeline customerId={customer.id} followUps={followUps} currentUserId={context.userId} role={context.role} /> : null}
       {activeTab === 'opportunities' ? <EmptyState icon={BriefcaseBusiness} title="暂无销售商机" description="为客户创建商机后，可在此追踪阶段、金额和成交概率。" /> : null}
       {activeTab === 'tasks' ? <EmptyState icon={ListTodo} title="暂无关联任务" description="客户相关的待办与协作任务会集中显示在这里。" /> : null}
       {activeTab === 'ai' ? <EmptyState icon={Bot} title="AI 销售助手" description="AI 将基于授权范围内的客户资料生成跟进建议和销售摘要。" /> : null}
