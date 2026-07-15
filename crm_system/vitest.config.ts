@@ -7,6 +7,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': path.resolve(__dirname),
+      'server-only': path.resolve(__dirname, 'tests/server-only.ts'),
     },
   },
   test: {
@@ -16,4 +17,3 @@ export default defineConfig({
     exclude: ['tests/e2e/**', 'node_modules/**'],
   },
 })
-

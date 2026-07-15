@@ -1,35 +1,8 @@
 import Link from 'next/link'
-import { KeyRound } from 'lucide-react'
-
+import { KeyRound, UserRound } from 'lucide-react'
+import { AppShell } from '@/components/layout/app-shell'
+import { ProfileForm } from '@/components/settings/profile-form'
 import { UpdatePasswordForm } from '@/components/auth/update-password-form'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { requireSession } from '@/lib/auth/session'
-
-export default async function ProfileSettingsPage() {
-  const session = await requireSession()
-
-  return (
-    <main className="min-h-screen bg-slate-50 px-5 py-10 sm:py-16">
-      <div className="mx-auto max-w-lg">
-        <Link href={session.mustChangePassword ? '/' : '/dashboard'} className="mb-8 flex items-center gap-3 text-slate-900">
-          <span className="grid size-10 place-items-center rounded-xl bg-[var(--navy)] font-bold text-white">智</span>
-          <strong>智销 CRM</strong>
-        </Link>
-        <Card>
-          <CardHeader>
-            <span className="mb-2 grid size-12 place-items-center rounded-2xl bg-blue-50 text-blue-600"><KeyRound className="size-5" /></span>
-            <CardTitle className="text-2xl">{session.mustChangePassword ? '设置新密码' : '修改密码'}</CardTitle>
-            <CardDescription>
-              {session.mustChangePassword
-                ? '首次登录需要更新初始密码，完成后即可进入工作台。'
-                : `当前账户：${session.email}`}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <UpdatePasswordForm />
-          </CardContent>
-        </Card>
-      </div>
-    </main>
-  )
-}
+export default async function ProfileSettingsPage() { const session = await requireSession(); const content = <div className="mx-auto max-w-3xl space-y-6"><div><p className="text-sm font-semibold text-blue-600">账户设置</p><h1 className="mt-1 text-3xl font-bold tracking-tight">个人资料</h1></div><div className="grid gap-5 lg:grid-cols-2"><Card><CardHeader><span className="mb-2 grid size-11 place-items-center rounded-xl bg-blue-50 text-blue-600"><UserRound className="size-5" /></span><CardTitle>基本资料</CardTitle><CardDescription>更新工作台中展示的姓名。</CardDescription></CardHeader><CardContent><ProfileForm fullName={session.fullName} email={session.email} /></CardContent></Card><Card><CardHeader><span className="mb-2 grid size-11 place-items-center rounded-xl bg-blue-50 text-blue-600"><KeyRound className="size-5" /></span><CardTitle>{session.mustChangePassword ? '设置新密码' : '修改密码'}</CardTitle><CardDescription>{session.mustChangePassword ? '首次登录需要更新初始密码。' : '定期更新密码有助于保护账户。'}</CardDescription></CardHeader><CardContent><UpdatePasswordForm /></CardContent></Card></div></div>; if (session.mustChangePassword) return <main className="min-h-screen bg-slate-50 px-5 py-10"><div className="mx-auto max-w-lg"><Link href="/" className="mb-8 block font-bold">智销 CRM</Link>{content}</div></main>; return <AppShell role={session.role} user={{ fullName: session.fullName, email: session.email }}>{content}</AppShell> }
