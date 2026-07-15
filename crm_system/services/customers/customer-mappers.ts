@@ -7,6 +7,7 @@ export function toCustomer(row: CustomerRow): Customer {
     id: row.id,
     organizationId: row.organization_id,
     ownerId: row.owner_id,
+    ...(row.owner ? { owner: { id: row.owner.id, fullName: row.owner.full_name } } : {}),
     name: row.name,
     company: row.company,
     email: row.email,

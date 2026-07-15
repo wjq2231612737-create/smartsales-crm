@@ -25,6 +25,7 @@ export type CustomerRow = {
   created_by: string
   created_at: string
   updated_at: string
+  owner?: { id: string; full_name: string } | null
 }
 
 type NewCustomerRow = Omit<CustomerRow, 'id' | 'created_at' | 'updated_at'>
@@ -48,7 +49,7 @@ export class SupabaseCustomerRepository implements CustomerRepository {
   async list(scope: CustomerScope, query: CustomerQuery) {
     let request = this.client
       .from('customers')
-      .select('*', { count: 'exact' })
+      .select('*, owner:profiles!customers_owner_id_fkey(id, full_name)', { count: 'exact' })
       .eq('organization_id', scope.organizationId)
       .is('deleted_at', null)
 
@@ -80,7 +81,7 @@ export class SupabaseCustomerRepository implements CustomerRepository {
   async find(scope: CustomerScope, id: string) {
     let request = this.client
       .from('customers')
-      .select('*')
+      .select('*, owner:profiles!customers_owner_id_fkey(id, full_name)')
       .eq('id', id)
       .eq('organization_id', scope.organizationId)
       .is('deleted_at', null)
@@ -118,7 +119,7 @@ export class SupabaseCustomerRepository implements CustomerRepository {
   }
 
   async create(values: NewCustomerRow) {
-    const { data, error } = await this.client.from('customers').insert(values).select('*').single()
+    const { data, error } = await this.client.from('customers').insert(values).select('*, owner:profiles!customers_owner_id_fkey(id, full_name)').single()
     if (error) throw error
     return data as CustomerRow
   }
@@ -132,7 +133,7 @@ export class SupabaseCustomerRepository implements CustomerRepository {
       .is('deleted_at', null)
     if (scope.ownerId) request = request.eq('owner_id', scope.ownerId)
 
-    const { data, error } = await request.select('*').maybeSingle()
+    const { data, error } = await request.select('*, owner:profiles!customers_owner_id_fkey(id, full_name)').maybeSingle()
     if (error) throw error
     return data as CustomerRow | null
   }

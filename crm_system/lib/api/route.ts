@@ -6,7 +6,7 @@ import { createRequestId } from './request-id'
 
 type ApiHandler<TContext> = (request: NextRequest, context: TContext, requestId: string) => Promise<Response>
 
-export function withApiRoute<TContext = Record<string, never>>(handler: ApiHandler<TContext>) {
+export function withApiRoute<TContext = { params: Promise<unknown> }>(handler: ApiHandler<TContext>) {
   return async (request: NextRequest, context: TContext) => {
     const requestId = createRequestId()
     try {
@@ -23,4 +23,3 @@ export function withApiRoute<TContext = Record<string, never>>(handler: ApiHandl
     }
   }
 }
-
