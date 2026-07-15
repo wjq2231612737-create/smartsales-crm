@@ -34,4 +34,4 @@ export const taskQuerySchema = z
 
 export type TaskCreateInput = z.infer<typeof taskCreateSchema>
 export type TaskUpdateInput = z.infer<typeof taskUpdateSchema>
-
+export type TaskQuery = z.infer<typeof taskQuerySchema>
