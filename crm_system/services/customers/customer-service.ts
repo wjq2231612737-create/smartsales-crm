@@ -164,9 +164,8 @@ export async function softDeleteCustomer(
   repository?: CustomerRepository,
 ) {
   const source = await repositoryOrDefault(repository)
-  const updated = await source.update(scopeFor(context), customerId, {
-    deleted_at: new Date().toISOString(),
-  })
-  if (!updated) throw errors.notFound()
+  const scope = scopeFor(context)
+  if (!(await source.find(scope, customerId))) throw errors.notFound()
+  await source.softDelete(scope, customerId)
   return { id: customerId, deleted: true as const }
 }

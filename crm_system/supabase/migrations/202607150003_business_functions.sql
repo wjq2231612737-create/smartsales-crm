@@ -325,6 +325,23 @@ begin
 end;
 $$;
 
+create or replace function public.soft_delete_customer(customer_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if not public.can_access_customer(customer_id) then
+    raise exception using errcode = 'P0002', message = 'RESOURCE_NOT_FOUND';
+  end if;
+
+  update public.customers
+  set deleted_at = now()
+  where id = customer_id;
+end;
+$$;
+
 revoke all on function public.audit_business_change() from public;
 revoke all on function public.change_opportunity_stage(uuid, public.opportunity_stage) from public;
 revoke all on function public.create_follow_up(uuid, text, timestamptz, text, text, text, timestamptz, boolean) from public;
@@ -332,6 +349,7 @@ revoke all on function public.admin_update_profile(uuid, text, public.app_role, 
 revoke all on function public.update_my_profile(text, boolean) from public;
 revoke all on function public.reserve_ai_request(uuid, text) from public;
 revoke all on function public.complete_ai_request(uuid, text, text) from public;
+revoke all on function public.soft_delete_customer(uuid) from public;
 
 grant execute on function public.change_opportunity_stage(uuid, public.opportunity_stage) to authenticated, service_role;
 grant execute on function public.create_follow_up(uuid, text, timestamptz, text, text, text, timestamptz, boolean) to authenticated, service_role;
@@ -339,4 +357,4 @@ grant execute on function public.admin_update_profile(uuid, text, public.app_rol
 grant execute on function public.update_my_profile(text, boolean) to authenticated, service_role;
 grant execute on function public.reserve_ai_request(uuid, text) to authenticated, service_role;
 grant execute on function public.complete_ai_request(uuid, text, text) to authenticated, service_role;
-
+grant execute on function public.soft_delete_customer(uuid) to authenticated, service_role;

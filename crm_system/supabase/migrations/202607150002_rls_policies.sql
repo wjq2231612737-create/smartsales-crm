@@ -139,7 +139,14 @@ using (
 
 create policy customers_select_authorized
 on public.customers for select to authenticated
-using (public.can_access_customer(id));
+using (
+  organization_id = public.current_organization_id()
+  and deleted_at is null
+  and (
+    public.current_app_role() in ('admin', 'manager')
+    or owner_id = auth.uid()
+  )
+);
 
 create policy customers_insert_authorized
 on public.customers for insert to authenticated
@@ -236,7 +243,14 @@ using (
 
 create policy opportunities_select_authorized
 on public.opportunities for select to authenticated
-using (public.can_access_opportunity(id));
+using (
+  organization_id = public.current_organization_id()
+  and (
+    public.current_app_role() in ('admin', 'manager')
+    or owner_id = auth.uid()
+    or created_by = auth.uid()
+  )
+);
 
 create policy opportunities_insert_authorized
 on public.opportunities for insert to authenticated
@@ -270,7 +284,14 @@ using (public.can_access_opportunity(id));
 
 create policy tasks_select_authorized
 on public.tasks for select to authenticated
-using (public.can_access_task(id));
+using (
+  organization_id = public.current_organization_id()
+  and (
+    public.current_app_role() in ('admin', 'manager')
+    or assignee_id = auth.uid()
+    or created_by = auth.uid()
+  )
+);
 
 create policy tasks_insert_authorized
 on public.tasks for insert to authenticated

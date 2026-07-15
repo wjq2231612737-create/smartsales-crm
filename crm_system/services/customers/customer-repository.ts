@@ -37,6 +37,7 @@ export interface CustomerRepository {
   ownerExists(organizationId: string, ownerId: string): Promise<boolean>
   create(values: NewCustomerRow): Promise<CustomerRow>
   update(scope: CustomerScope, id: string, values: Partial<CustomerRow>): Promise<CustomerRow | null>
+  softDelete(scope: CustomerScope, id: string): Promise<void>
 }
 
 function safeSearchTerm(value: string) {
@@ -136,5 +137,10 @@ export class SupabaseCustomerRepository implements CustomerRepository {
     const { data, error } = await request.select('*, owner:profiles!customers_owner_id_fkey(id, full_name)').maybeSingle()
     if (error) throw error
     return data as CustomerRow | null
+  }
+
+  async softDelete(_scope: CustomerScope, id: string) {
+    const { error } = await this.client.rpc('soft_delete_customer', { customer_id: id })
+    if (error) throw error
   }
 }

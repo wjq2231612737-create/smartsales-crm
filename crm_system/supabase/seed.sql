@@ -6,6 +6,10 @@ insert into auth.users (
   email,
   encrypted_password,
   email_confirmed_at,
+  confirmation_token,
+  recovery_token,
+  email_change_token_new,
+  email_change,
   raw_app_meta_data,
   raw_user_meta_data,
   created_at,
@@ -19,6 +23,7 @@ insert into auth.users (
     'admin@smartsales.demo',
     extensions.crypt('Admin123!', extensions.gen_salt('bf')),
     now(),
+    '', '', '', '',
     '{"provider":"email","providers":["email"]}',
     '{"full_name":"陈管理"}',
     now(),
@@ -32,6 +37,7 @@ insert into auth.users (
     'manager@smartsales.demo',
     extensions.crypt('Manager123!', extensions.gen_salt('bf')),
     now(),
+    '', '', '', '',
     '{"provider":"email","providers":["email"]}',
     '{"full_name":"王经理"}',
     now(),
@@ -45,6 +51,7 @@ insert into auth.users (
     'sales@smartsales.demo',
     extensions.crypt('Sales123!', extensions.gen_salt('bf')),
     now(),
+    '', '', '', '',
     '{"provider":"email","providers":["email"]}',
     '{"full_name":"李销售"}',
     now(),
@@ -58,6 +65,7 @@ insert into auth.users (
     'other@smartsales.demo',
     extensions.crypt('Other123!', extensions.gen_salt('bf')),
     now(),
+    '', '', '', '',
     '{"provider":"email","providers":["email"]}',
     '{"full_name":"赵外部"}',
     now(),
@@ -67,6 +75,10 @@ on conflict (id) do update set
   email = excluded.email,
   encrypted_password = excluded.encrypted_password,
   email_confirmed_at = excluded.email_confirmed_at,
+  confirmation_token = excluded.confirmation_token,
+  recovery_token = excluded.recovery_token,
+  email_change_token_new = excluded.email_change_token_new,
+  email_change = excluded.email_change,
   raw_user_meta_data = excluded.raw_user_meta_data,
   updated_at = now();
 
@@ -342,4 +354,3 @@ begin
   end if;
 end;
 $$;
-

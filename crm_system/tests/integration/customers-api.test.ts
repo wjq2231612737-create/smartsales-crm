@@ -92,7 +92,14 @@ class MemoryCustomerRepository implements CustomerRepository {
     const existing = await this.find(scope, id)
     if (!existing) return null
     Object.assign(existing, values, { updated_at: now })
-    return existing
+    return existing.deleted_at ? null : existing
+  }
+
+  async softDelete(scope: CustomerScope, id: string) {
+    const existing = await this.find(scope, id)
+    if (!existing) return
+    existing.deleted_at = now
+    existing.updated_at = now
   }
 }
 
