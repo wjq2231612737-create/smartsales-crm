@@ -113,7 +113,7 @@ describe('AI customer routes and service boundaries', () => {
     })
     const request = new NextRequest('http://localhost/api/ai/customer_summary', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', origin: 'http://localhost' },
       body: JSON.stringify({ customer_id: '11111111-1111-4111-8111-111111111111' }),
     })
 
@@ -136,7 +136,7 @@ describe('AI customer routes and service boundaries', () => {
     })
     const request = new NextRequest('http://localhost/api/ai/follow_up_suggestion', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', origin: 'http://localhost' },
       body: JSON.stringify({ customer_id: 'invalid' }),
     })
 

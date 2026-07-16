@@ -1,4 +1,4 @@
-import { deleteCustomer, expect, expectNoBodyOverflow, test, uniqueSuffix, waitForHydration } from './fixtures'
+import { deleteApiResource, deleteCustomer, expect, expectNoBodyOverflow, test, uniqueSuffix, waitForHydration } from './fixtures'
 
 test('mobile sales journey stays within a 390 pixel viewport', async ({ page, loginAs }, testInfo) => {
   test.skip(testInfo.project.name !== 'mobile')
@@ -71,6 +71,6 @@ test('mobile sales journey stays within a 390 pixel viewport', async ({ page, lo
 
   const tasks = await (await page.request.get('/api/tasks?view=mine&page_size=100')).json() as { data: Array<{ id: string; title: string }> }
   const task = tasks.data.find((item) => item.title === taskTitle)
-  if (task) await page.request.delete(`/api/tasks/${task.id}`)
+  if (task) await deleteApiResource(page, `/api/tasks/${task.id}`)
   await deleteCustomer(page, customerPath)
 })

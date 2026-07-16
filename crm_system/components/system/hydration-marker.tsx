@@ -1,14 +1,14 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef } from 'react'
 
 export function HydrationMarker() {
-  const [hydrated, setHydrated] = useState(false)
+  const marker = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
     document.documentElement.dataset.hydrated = 'true'
-    setHydrated(true)
+    marker.current?.setAttribute('data-hydration-marker', 'true')
   }, [])
 
-  return <span aria-hidden="true" data-hydration-marker={hydrated ? 'true' : 'false'} hidden />
+  return <span ref={marker} aria-hidden="true" data-hydration-marker="false" hidden />
 }

@@ -52,8 +52,12 @@ export async function expectNoBodyOverflow(page: Page) {
 
 export async function deleteCustomer(page: Page, customerPath: string) {
   const customerId = customerPath.split('/').filter(Boolean).at(-1)
-  if (customerId) {
-    const response = await page.request.delete(`/api/customers/${customerId}`)
-    expect(response.status(), await response.text()).toBe(200)
-  }
+  if (customerId) await deleteApiResource(page, `/api/customers/${customerId}`)
+}
+
+export async function deleteApiResource(page: Page, path: string) {
+  const response = await page.request.delete(path, {
+    headers: { origin: new URL(page.url()).origin },
+  })
+  expect(response.status(), await response.text()).toBe(200)
 }

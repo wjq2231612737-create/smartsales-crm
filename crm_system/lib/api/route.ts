@@ -1,6 +1,7 @@
 import type { NextRequest } from 'next/server'
 
 import { AppError } from '@/lib/errors/app-error'
+import { assertTrustedOrigin } from '@/lib/security/origin'
 import { fail } from './responses'
 import { createRequestId } from './request-id'
 
@@ -10,6 +11,7 @@ export function withApiRoute<TContext = { params: Promise<unknown> }>(handler: A
   return async (request: NextRequest, context: TContext) => {
     const requestId = createRequestId()
     try {
+      assertTrustedOrigin(request)
       return await handler(request, context, requestId)
     } catch (error) {
       const safeCode = error instanceof AppError ? error.code : 'INTERNAL_ERROR'

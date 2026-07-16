@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { connection } from 'next/server'
 
 import { Toaster } from 'sonner'
 
@@ -14,7 +15,9 @@ export const metadata: Metadata = {
   description: '面向小型销售团队的客户关系管理系统',
 }
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  await connection()
+
   return (
     <html lang="zh-CN">
       <body>

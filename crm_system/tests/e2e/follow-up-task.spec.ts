@@ -1,4 +1,4 @@
-import { expect, firstCustomerPath, test, uniqueSuffix, waitForHydration } from './fixtures'
+import { deleteApiResource, expect, firstCustomerPath, test, uniqueSuffix, waitForHydration } from './fixtures'
 
 test('sales records a follow up and creates a linked task', async ({ page, loginAs }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium')
@@ -29,8 +29,8 @@ test('sales records a follow up and creates a linked task', async ({ page, login
 
   const followUps = await (await page.request.get(`/api/customers/${customerId}/follow_ups`)).json() as { data: Array<{ id: string; content: string }> }
   const followUp = followUps.data.find((item) => item.content === followUpText)
-  if (followUp) await page.request.delete(`/api/follow_ups/${followUp.id}`)
+  if (followUp) await deleteApiResource(page, `/api/follow_ups/${followUp.id}`)
   const tasks = await (await page.request.get('/api/tasks?view=mine&page_size=100')).json() as { data: Array<{ id: string; title: string }> }
   const task = tasks.data.find((item) => item.title === taskTitle)
-  if (task) await page.request.delete(`/api/tasks/${task.id}`)
+  if (task) await deleteApiResource(page, `/api/tasks/${task.id}`)
 })

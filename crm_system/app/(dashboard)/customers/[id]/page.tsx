@@ -1,11 +1,13 @@
 import { notFound } from 'next/navigation'
-import { BriefcaseBusiness, CalendarClock, ListTodo, Mail, MapPin, Phone, UserRound } from 'lucide-react'
+import { BriefcaseBusiness, CalendarClock, Mail, MapPin, Phone, UserRound } from 'lucide-react'
 
 import { CustomerAssistant } from '@/components/ai/customer-assistant'
 import { CustomerHeader } from '@/components/customers/customer-header'
 import { CustomerTabs, type CustomerTab } from '@/components/customers/customer-tabs'
 import { ContactList } from '@/components/contacts/contact-list'
 import { FollowUpTimeline } from '@/components/follow-ups/follow-up-timeline'
+import { OpportunityCard } from '@/components/opportunities/opportunity-card'
+import { TaskList } from '@/components/tasks/task-list'
 import { Alert } from '@/components/ui/alert'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/ui/empty-state'
@@ -15,6 +17,9 @@ import { AppError } from '@/lib/errors/app-error'
 import { getCustomer } from '@/services/customers/customer-service'
 import { listContacts } from '@/services/customers/contact-service'
 import { listFollowUps } from '@/services/customers/follow-up-service'
+import { listOpportunities } from '@/services/opportunities/opportunity-service'
+import { listTasks } from '@/services/tasks/task-service'
+import { taskQuerySchema } from '@/lib/validation/tasks'
 
 const validTabs: CustomerTab[] = ['overview', 'contacts', 'follow-ups', 'opportunities', 'tasks', 'ai']
 
@@ -27,10 +32,17 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
   const activeTab = requestedTab && validTabs.includes(requestedTab) ? requestedTab : 'overview'
   let contacts: Awaited<ReturnType<typeof listContacts>> = []
   let followUps: Awaited<ReturnType<typeof listFollowUps>> = []
+  let opportunities: Awaited<ReturnType<typeof listOpportunities>> = []
+  let tasks: Awaited<ReturnType<typeof listTasks>>['items'] = []
   let sectionError: string | null = null
   try {
     if (activeTab === 'contacts') contacts = await listContacts(context, customer.id)
     if (activeTab === 'follow-ups') followUps = await listFollowUps(context, customer.id)
+    if (activeTab === 'opportunities') opportunities = (await listOpportunities(context)).filter((opportunity) => opportunity.customerId === customer.id)
+    if (activeTab === 'tasks') {
+      const query = taskQuerySchema.parse({ view: context.role === 'sales' ? 'mine' : 'team', page_size: 100 })
+      tasks = (await listTasks(context, query)).items.filter((task) => task.customerId === customer.id)
+    }
   } catch {
     sectionError = '该分区暂时加载失败，请稍后刷新重试。'
   }
@@ -43,8 +55,8 @@ export default async function CustomerDetailPage({ params, searchParams }: { par
       {activeTab === 'overview' ? <Overview customer={customer} /> : null}
       {activeTab === 'contacts' && !sectionError ? <ContactList customerId={customer.id} contacts={contacts} /> : null}
       {activeTab === 'follow-ups' && !sectionError ? <FollowUpTimeline customerId={customer.id} followUps={followUps} currentUserId={context.userId} role={context.role} /> : null}
-      {activeTab === 'opportunities' ? <EmptyState icon={BriefcaseBusiness} title="暂无销售商机" description="为客户创建商机后，可在此追踪阶段、金额和成交概率。" /> : null}
-      {activeTab === 'tasks' ? <EmptyState icon={ListTodo} title="暂无关联任务" description="客户相关的待办与协作任务会集中显示在这里。" /> : null}
+      {activeTab === 'opportunities' && !sectionError ? (opportunities.length > 0 ? <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">{opportunities.map((opportunity) => <OpportunityCard key={opportunity.id} opportunity={opportunity} />)}</div> : <EmptyState icon={BriefcaseBusiness} title="暂无销售商机" description="为客户创建商机后，可在此追踪阶段、金额和成交概率。" />) : null}
+      {activeTab === 'tasks' && !sectionError ? <TaskList tasks={tasks} /> : null}
       {activeTab === 'ai' ? <CustomerAssistant customerId={customer.id} enabled={isAiConfigured()} /> : null}
     </div>
   )
