@@ -2,6 +2,17 @@
   "name": "smartsales-crm",
   "version": "0.1.0",
   "private": true,
+  "description": "面向小型销售团队的多租户 CRM 系统",
+  "license": "UNLICENSED",
+  "packageManager": "pnpm@11.9.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/wjq2231612737-create/smartsales-crm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/wjq2231612737-create/smartsales-crm/issues"
+  },
+  "homepage": "https://github.com/wjq2231612737-create/smartsales-crm#readme",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -11,12 +22,14 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
+    "test:db": "supabase test db",
+    "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "supabase:start": "supabase start -x realtime,storage-api,imgproxy,studio,edge-runtime,logflare,vector,supavisor,mailpit",
     "supabase:start:full": "supabase start",
     "supabase:reset": "supabase db reset"
   },
   "engines": {
-    "node": ">=20.9.0"
+    "node": ">=24.0.0"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.4.0",
