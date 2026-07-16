@@ -1,0 +1,32 @@
+name: 缺陷报告
+description: 提交可复现的产品或代码问题
+title: '[Bug] '
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请勿提交访问令牌、密钥或真实客户资料。
+  - type: textarea
+    id: summary
+    attributes:
+      label: 问题描述
+      description: 简要说明实际发生的情况和预期结果。
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开页面
+        2. 输入数据
+        3. 观察结果
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: 环境
+      placeholder: 浏览器、系统、部署环境或提交 SHA
+    validations:
+      required: true
